@@ -21,6 +21,7 @@ import org.openbmp.api.parsed.processor.BaseAttribute;
 import org.openbmp.api.parsed.processor.LsNode;
 import org.openbmp.api.parsed.processor.LsLink;
 import org.openbmp.api.parsed.processor.LsPrefix;
+import org.openbmp.parsed.EvpnPrefix;
 
 import org.openbmp.psqlquery.*;
 
@@ -82,6 +83,7 @@ public class ConsumerRunnable implements Runnable {
     private long base_attribute_msg_count;
     private long unicast_prefix_msg_count;
     private long l3vpn_prefix_msg_count;
+    private long evpn_prefix_msg_count;
     private long ls_node_msg_count;
     private long ls_link_msg_count;
     private long ls_prefix_msg_count;
@@ -517,6 +519,18 @@ public class ConsumerRunnable implements Runnable {
 
                             L3VpnPrefix vp = new L3VpnPrefix(message.getContent());
                             dbQuery = new L3VpnPrefixQuery(vp.records);
+
+                        } else if ((message.getType() != null && message.getType().equalsIgnoreCase("evpn"))
+                                || record.topic().equals("openbmp.parsed.evpn")) {
+                            logger.trace("Parsing EVPN prefix message");
+                            evpn_prefix_msg_count++;
+
+                            EvpnPrefix ep = new EvpnPrefix(message.getContent());
+
+                            if (ep.records.size() <= 0)
+                                continue;
+
+                            dbQuery = new EvpnPrefixQuery(ep.records);
 
                         } else if ((message.getType() != null && message.getType().equalsIgnoreCase("bmp_stat"))
                                 || record.topic().equals("openbmp.parsed.bmp_stat")) {
@@ -1124,6 +1138,10 @@ public class ConsumerRunnable implements Runnable {
 
     public long getL3vpn_prefix_msg_count() {
         return l3vpn_prefix_msg_count;
+    }
+
+    public long getEvpn_prefix_msg_count() {
+        return evpn_prefix_msg_count;
     }
 
     public long getUnicast_prefix_msg_count() {
