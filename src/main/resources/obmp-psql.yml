@@ -118,5 +118,6 @@ kafka:
     #- "openbmp[.]parsed[.]bmp_stat"
     - "openbmp[.]parsed[.]base_attribute"
     - "openbmp[.]parsed[.]l3vpn"
+    - "openbmp[.]parsed[.]evpn"
     - "openbmp[.]parsed[.]unicast_prefix"
 
